@@ -25,6 +25,15 @@ public enum ErrorCode {
     USER_NOT_FOUND("USER_NOT_FOUND", "사용자를 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
     CANNOT_MODIFY_OWNER("CANNOT_MODIFY_OWNER", "점주 계정은 수정할 수 없습니다.", HttpStatus.FORBIDDEN),
 
+    // Table
+    DUPLICATE_TABLE_NUMBER("DUPLICATE_TABLE_NUMBER", "이미 존재하는 테이블 번호입니다.", HttpStatus.CONFLICT),
+    TABLE_NOT_FOUND("TABLE_NOT_FOUND", "테이블을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
+    NO_ACTIVE_SESSION("NO_ACTIVE_SESSION", "활성 세션이 없습니다.", HttpStatus.BAD_REQUEST),
+    TABLE_AUTH_FAILED("TABLE_AUTH_FAILED", "테이블 인증에 실패했습니다.", HttpStatus.UNAUTHORIZED),
+    TABLE_NOT_CONFIGURED("TABLE_NOT_CONFIGURED", "테이블이 설정되지 않았습니다.", HttpStatus.BAD_REQUEST),
+    ACTIVE_SESSION_EXISTS("ACTIVE_SESSION_EXISTS", "활성 세션이 존재합니다. 먼저 이용 완료 처리해 주세요.", HttpStatus.CONFLICT),
+    INVALID_DATE_RANGE("INVALID_DATE_RANGE", "유효하지 않은 날짜 범위입니다.", HttpStatus.BAD_REQUEST),
+
     // Validation
     VALIDATION_ERROR("VALIDATION_ERROR", "입력값 검증에 실패했습니다.", HttpStatus.BAD_REQUEST),
 

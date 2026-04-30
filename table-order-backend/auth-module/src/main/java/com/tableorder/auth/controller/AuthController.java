@@ -2,6 +2,7 @@ package com.tableorder.auth.controller;
 
 import com.tableorder.auth.dto.LoginRequest;
 import com.tableorder.auth.dto.RefreshRequest;
+import com.tableorder.auth.dto.TableLoginRequest;
 import com.tableorder.auth.dto.TokenResponse;
 import com.tableorder.auth.jwt.JwtUserDetails;
 import com.tableorder.auth.service.AuthService;
@@ -26,6 +27,13 @@ public class AuthController {
     public ResponseEntity<ApiResponse<TokenResponse>> adminLogin(
             @Valid @RequestBody LoginRequest request) {
         TokenResponse response = authService.adminLogin(request);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @PostMapping("/table/login")
+    public ResponseEntity<ApiResponse<TokenResponse>> tableLogin(
+            @Valid @RequestBody TableLoginRequest request) {
+        TokenResponse response = authService.tableLogin(request);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 

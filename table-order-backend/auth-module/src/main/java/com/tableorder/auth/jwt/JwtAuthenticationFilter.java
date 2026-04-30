@@ -29,15 +29,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = extractToken(request);
 
         if (StringUtils.hasText(token) && jwtTokenProvider.validateToken(token)) {
-            Long userId = jwtTokenProvider.getUserId(token);
-            Long storeId = jwtTokenProvider.getStoreId(token);
             String role = jwtTokenProvider.getRole(token);
-            String username = jwtTokenProvider.getUsername(token);
 
-            JwtUserDetails userDetails = new JwtUserDetails(userId, storeId, username, role);
+            Object principal;
+            if ("TABLE".equals(role)) {
+                Long storeId = jwtTokenProvider.getStoreId(token);
+                Long tableId = jwtTokenProvider.getTableId(token);
+                Integer tableNumber = jwtTokenProvider.getTableNumber(token);
+                principal = new JwtUserDetails(null, storeId, "table:" + tableId, role);
+            } else {
+                Long userId = jwtTokenProvider.getUserId(token);
+                Long storeId = jwtTokenProvider.getStoreId(token);
+                String username = jwtTokenProvider.getUsername(token);
+                principal = new JwtUserDetails(userId, storeId, username, role);
+            }
+
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
-                            userDetails, null,
+                            principal, null,
                             List.of(new SimpleGrantedAuthority("ROLE_" + role))
                     );
 

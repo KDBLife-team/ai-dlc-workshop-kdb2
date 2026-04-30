@@ -54,6 +54,22 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    public String generateTableToken(Long storeId, Long tableId, Integer tableNumber) {
+        Date now = new Date();
+        Date expiry = new Date(now.getTime() + refreshTokenExpiration); // 16시간 (refreshToken과 동일)
+
+        return Jwts.builder()
+                .subject("table:" + tableId)
+                .claim("storeId", storeId)
+                .claim("tableId", tableId)
+                .claim("tableNumber", tableNumber)
+                .claim("role", "TABLE")
+                .issuedAt(now)
+                .expiration(expiry)
+                .signWith(secretKey)
+                .compact();
+    }
+
     public boolean validateToken(String token) {
         try {
             Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token);
@@ -86,6 +102,19 @@ public class JwtTokenProvider {
 
     public String getUsername(String token) {
         return getClaims(token).get("username", String.class);
+    }
+
+    public Long getTableId(String token) {
+        return getClaims(token).get("tableId", Long.class);
+    }
+
+    public Integer getTableNumber(String token) {
+        return getClaims(token).get("tableNumber", Integer.class);
+    }
+
+    public boolean isTableToken(String token) {
+        String subject = getClaims(token).getSubject();
+        return subject != null && subject.startsWith("table:");
     }
 
     public long getRefreshTokenExpiration() {

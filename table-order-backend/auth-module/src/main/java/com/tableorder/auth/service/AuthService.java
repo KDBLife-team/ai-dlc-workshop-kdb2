@@ -2,6 +2,7 @@ package com.tableorder.auth.service;
 
 import com.tableorder.auth.dto.LoginRequest;
 import com.tableorder.auth.dto.RefreshRequest;
+import com.tableorder.auth.dto.TableLoginRequest;
 import com.tableorder.auth.dto.TokenResponse;
 import com.tableorder.auth.entity.RefreshToken;
 import com.tableorder.auth.jwt.JwtTokenProvider;
@@ -10,6 +11,10 @@ import com.tableorder.common.exception.BusinessException;
 import com.tableorder.common.exception.ErrorCode;
 import com.tableorder.store.entity.Store;
 import com.tableorder.store.service.StoreService;
+import com.tableorder.table.entity.RestaurantTable;
+import com.tableorder.table.entity.TableCredential;
+import com.tableorder.table.repository.RestaurantTableRepository;
+import com.tableorder.table.repository.TableCredentialRepository;
 import com.tableorder.user.entity.User;
 import com.tableorder.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +36,8 @@ public class AuthService {
     private final LoginAttemptService loginAttemptService;
     private final JwtTokenProvider jwtTokenProvider;
     private final PasswordEncoder passwordEncoder;
+    private final RestaurantTableRepository restaurantTableRepository;
+    private final TableCredentialRepository tableCredentialRepository;
 
     @Transactional
     public TokenResponse adminLogin(LoginRequest request) {
@@ -63,7 +70,7 @@ public class AuthService {
         RefreshToken refreshToken = RefreshToken.builder()
                 .userId(user.getId())
                 .token(refreshTokenValue)
-                .expiresAt(LocalDateTime.now().plusMillis(jwtTokenProvider.getRefreshTokenExpiration()))
+                .expiresAt(LocalDateTime.now().plusSeconds(jwtTokenProvider.getRefreshTokenExpiration() / 1000))
                 .createdAt(LocalDateTime.now())
                 .build();
         refreshTokenRepository.save(refreshToken);
@@ -113,7 +120,7 @@ public class AuthService {
         RefreshToken newRefreshToken = RefreshToken.builder()
                 .userId(user.getId())
                 .token(newRefreshTokenValue)
-                .expiresAt(LocalDateTime.now().plusMillis(jwtTokenProvider.getRefreshTokenExpiration()))
+                .expiresAt(LocalDateTime.now().plusSeconds(jwtTokenProvider.getRefreshTokenExpiration() / 1000))
                 .createdAt(LocalDateTime.now())
                 .build();
         refreshTokenRepository.save(newRefreshToken);
@@ -125,6 +132,50 @@ public class AuthService {
                 .storeId(user.getStoreId())
                 .storeName(store.getName())
                 .username(user.getUsername())
+                .build();
+    }
+
+    @Transactional
+    public TokenResponse tableLogin(TableLoginRequest request) {
+        String attemptKey = request.getStoreCode() + ":table:" + request.getTableNumber();
+        loginAttemptService.checkLoginAttempt(request.getStoreCode(), attemptKey);
+
+        Store store = storeService.getStoreByCode(request.getStoreCode());
+
+        RestaurantTable table = restaurantTableRepository
+                .findByStoreIdAndTableNumberAndIsActiveTrue(store.getId(), request.getTableNumber())
+                .orElseThrow(() -> {
+                    loginAttemptService.recordFailedAttempt(request.getStoreCode(), attemptKey);
+                    return new BusinessException(ErrorCode.TABLE_NOT_FOUND);
+                });
+
+        TableCredential credential = tableCredentialRepository.findByTableId(table.getId())
+                .orElseThrow(() -> {
+                    loginAttemptService.recordFailedAttempt(request.getStoreCode(), attemptKey);
+                    return new BusinessException(ErrorCode.TABLE_NOT_CONFIGURED);
+                });
+
+        if (!passwordEncoder.matches(request.getTablePassword(), credential.getTablePassword())) {
+            loginAttemptService.recordFailedAttempt(request.getStoreCode(), attemptKey);
+            throw new BusinessException(ErrorCode.TABLE_AUTH_FAILED);
+        }
+
+        loginAttemptService.resetAttempts(request.getStoreCode(), attemptKey);
+        credential.recordLogin();
+        tableCredentialRepository.save(credential);
+
+        String accessToken = jwtTokenProvider.generateTableToken(
+                store.getId(), table.getId(), table.getTableNumber());
+
+        log.info("Table login successful: storeCode={}, tableNumber={}",
+                request.getStoreCode(), request.getTableNumber());
+
+        return TokenResponse.builder()
+                .accessToken(accessToken)
+                .role("TABLE")
+                .storeId(store.getId())
+                .storeName(store.getName())
+                .username("table:" + table.getTableNumber())
                 .build();
     }
 

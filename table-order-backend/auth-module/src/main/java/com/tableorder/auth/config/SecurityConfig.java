@@ -48,6 +48,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/admin/login").permitAll()
                         .requestMatchers("/api/v1/auth/table/login").permitAll()
                         .requestMatchers("/api/v1/auth/refresh").permitAll()
+                        .requestMatchers("/api/v1/stores/*/tables/*/complete").hasAnyRole("OWNER", "MANAGER")
+                        .requestMatchers("/api/v1/stores/*/tables/*/reset").hasRole("OWNER")
+                        .requestMatchers("/api/v1/stores/*/order-history").hasAnyRole("OWNER", "MANAGER")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
