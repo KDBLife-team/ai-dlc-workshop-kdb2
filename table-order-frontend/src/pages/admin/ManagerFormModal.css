@@ -1,0 +1,116 @@
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 24px;
+}
+
+.modal-error {
+  margin-bottom: 16px;
+}
+
+.modal-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.modal-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+}
+
+.modal-optional {
+  font-weight: 400;
+  color: #999;
+  font-size: 12px;
+}
+
+.modal-input {
+  padding: 10px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.modal-input:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+}
+
+.modal-input.error {
+  border-color: #dc2626;
+}
+
+.modal-tip {
+  font-size: 11px;
+  color: #999;
+}
+
+.modal-field-error {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.modal-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.modal-btn-cancel {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.modal-btn-cancel:hover {
+  background-color: #d0d0d0;
+}
+
+.modal-btn-save {
+  background-color: #1976d2;
+  color: #fff;
+}
+
+.modal-btn-save:hover:not(:disabled) {
+  background-color: #1565c0;
+}
+
+.modal-btn-save:disabled {
+  background-color: #90caf9;
+  cursor: not-allowed;
+}

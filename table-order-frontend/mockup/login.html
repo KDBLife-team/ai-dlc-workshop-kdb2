@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>테이블오더 - 관리자 로그인</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+    }
+
+    .login-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+
+    .login-header { text-align: center; margin-bottom: 32px; }
+    .login-title { font-size: 24px; font-weight: 700; color: #1976d2; margin-bottom: 8px; }
+    .login-subtitle { font-size: 14px; color: #888; }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+    .form-label { font-size: 13px; font-weight: 600; color: #555; }
+    .form-input {
+      padding: 12px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus {
+      border-color: #1976d2;
+      box-shadow: 0 0 0 3px rgba(25,118,210,0.1);
+    }
+    .form-input.error { border-color: #dc2626; }
+    .field-error { font-size: 12px; color: #dc2626; display: none; }
+
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background-color: #1976d2;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      margin-top: 8px;
+    }
+    .login-btn:hover { background-color: #1565c0; }
+    .login-btn:disabled { background-color: #90caf9; cursor: not-allowed; }
+
+    .error-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      color: #dc2626;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .success-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      color: #16a34a;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .demo-info {
+      margin-top: 24px;
+      padding: 16px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .demo-info strong { color: #333; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <h1 class="login-title">테이블오더</h1>
+      <p class="login-subtitle">관리자 로그인</p>
+    </div>
+
+    <div class="error-banner" id="errorBanner">
+      <span>⚠</span>
+      <span id="errorText"></span>
+    </div>
+
+    <div class="success-banner" id="successBanner">
+      <span>✓</span>
+      <span id="successText"></span>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="storeCode">매장 코드</label>
+        <input id="storeCode" type="text" class="form-input" placeholder="매장 코드를 입력하세요" autocomplete="off" autofocus>
+        <span class="field-error" id="storeCodeError">필수 입력 항목입니다.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="username">사용자명</label>
+        <input id="username" type="text" class="form-input" placeholder="사용자명을 입력하세요" autocomplete="username">
+        <span class="field-error" id="usernameError">필수 입력 항목입니다.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">비밀번호</label>
+        <input id="password" type="password" class="form-input" placeholder="비밀번호를 입력하세요" autocomplete="current-password">
+        <span class="field-error" id="passwordError">필수 입력 항목입니다.</span>
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn">로그인</button>
+    </form>
+
+    <div class="demo-info">
+      <strong>데모 계정 정보</strong><br>
+      매장 코드: <strong>STORE001</strong><br>
+      사용자명: <strong>owner</strong><br>
+      비밀번호: <strong>Admin123!</strong><br><br>
+      ※ 로그인 성공 시 매니저 관리 화면으로 이동합니다.
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const errorBanner = document.getElementById('errorBanner');
+    const successBanner = document.getElementById('successBanner');
+    const loginBtn = document.getElementById('loginBtn');
+
+    // 데모 계정 데이터
+    const DEMO_ACCOUNTS = {
+      'STORE001': {
+        'owner': { password: 'Admin123!', role: 'OWNER', storeName: '테스트 매장' }
+      }
+    };
+
+    // 로그인 시도 추적
+    let loginAttempts = {};
+
+    // 입력 시 에러 초기화
+    ['storeCode', 'username', 'password'].forEach(id => {
+      document.getElementById(id).addEventListener('input', function() {
+        this.classList.remove('error');
+        document.getElementById(id + 'Error').style.display = 'none';
+        errorBanner.style.display = 'none';
+      });
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const storeCode = document.getElementById('storeCode').value.trim();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      // 클라이언트 검증
+      let hasError = false;
+
+      if (!storeCode) {
+        document.getElementById('storeCode').classList.add('error');
+        document.getElementById('storeCodeError').style.display = 'block';
+        hasError = true;
+      }
+      if (!username) {
+        document.getElementById('username').classList.add('error');
+        document.getElementById('usernameError').style.display = 'block';
+        hasError = true;
+      }
+      if (!password) {
+        document.getElementById('password').classList.add('error');
+        document.getElementById('passwordError').style.display = 'block';
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      // 로그인 시도 제한 확인
+      const attemptKey = storeCode + ':' + username;
+      const attempt = loginAttempts[attemptKey] || { count: 0, lockedUntil: null };
+
+      if (attempt.lockedUntil && new Date() < attempt.lockedUntil) {
+        const remaining = Math.ceil((attempt.lockedUntil - new Date()) / 60000);
+        showError('계정이 잠겼습니다. ' + remaining + '분 후 다시 시도해 주세요.');
+        return;
+      }
+
+      // 로딩 상태
+      loginBtn.disabled = true;
+      loginBtn.textContent = '로딩 중...';
+
+      // 인증 시뮬레이션 (500ms 딜레이)
+      setTimeout(function() {
+        const store = DEMO_ACCOUNTS[storeCode];
+        const user = store && store[username];
+
+        if (!store) {
+          handleFailedLogin(attemptKey, '매장을 찾을 수 없습니다.');
+        } else if (!user) {
+          handleFailedLogin(attemptKey, '아이디 또는 비밀번호가 올바르지 않습니다.');
+        } else if (user.password !== password) {
+          handleFailedLogin(attemptKey, '아이디 또는 비밀번호가 올바르지 않습니다.');
+        } else {
+          // 로그인 성공
+          loginAttempts[attemptKey] = { count: 0, lockedUntil: null };
+
+          const userData = {
+            username: username,
+            role: user.role,
+            storeId: 1,
+            storeName: user.storeName
+          };
+          localStorage.setItem('mockUser', JSON.stringify(userData));
+
+          successBanner.style.display = 'flex';
+          document.getElementById('successText').textContent =
+            user.storeName + '에 로그인되었습니다. 이동 중...';
+          errorBanner.style.display = 'none';
+
+          setTimeout(function() {
+            window.location.href = 'managers.html';
+          }, 1000);
+        }
+
+        loginBtn.disabled = false;
+        loginBtn.textContent = '로그인';
+      }, 500);
+    });
+
+    function handleFailedLogin(attemptKey, message) {
+      const attempt = loginAttempts[attemptKey] || { count: 0, lockedUntil: null };
+      attempt.count++;
+
+      if (attempt.count >= 5) {
+        attempt.lockedUntil = new Date(Date.now() + 30 * 60 * 1000);
+        showError('계정이 잠겼습니다. 30분 후 다시 시도해 주세요.');
+      } else {
+        const remaining = 5 - attempt.count;
+        showError(message + ' (남은 시도: ' + remaining + '회)');
+      }
+
+      loginAttempts[attemptKey] = attempt;
+    }
+
+    function showError(msg) {
+      errorBanner.style.display = 'flex';
+      document.getElementById('errorText').textContent = msg;
+      successBanner.style.display = 'none';
+    }
+
+    // 이미 로그인 상태면 매니저 페이지로 이동
+    if (localStorage.getItem('mockUser')) {
+      window.location.href = 'managers.html';
+    }
+  </script>
+</body>
+</html>

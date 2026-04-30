@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>테이블오더 - 매니저 관리</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+    }
+
+    /* ── 헤더 ── */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      height: 60px;
+      background-color: #1976d2;
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .header-left { display: flex; align-items: center; gap: 32px; }
+    .header-title { font-size: 18px; font-weight: 700; }
+    .header-nav { display: flex; gap: 8px; }
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      transition: background-color 0.2s;
+    }
+    .nav-link:hover { background-color: rgba(255,255,255,0.1); color: #fff; }
+    .nav-link.active { background-color: rgba(255,255,255,0.2); color: #fff; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .header-user { font-size: 14px; opacity: 0.9; }
+    .header-logout-btn {
+      padding: 6px 16px;
+      border-radius: 6px;
+      background-color: rgba(255,255,255,0.15);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .header-logout-btn:hover { background-color: rgba(255,255,255,0.25); }
+
+    /* ── 메인 ── */
+    .main { padding: 24px; max-width: 1000px; margin: 0 auto; }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .page-title { font-size: 22px; font-weight: 700; }
+    .add-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      background-color: #1976d2;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .add-btn:hover { background-color: #1565c0; }
+
+    /* ── 테이블 ── */
+    .table-wrapper {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      color: #888;
+      background-color: #fafafa;
+      border-bottom: 1px solid #eee;
+    }
+    td {
+      padding: 14px 20px;
+      font-size: 14px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background-color: #f8f9fa; }
+    .username-cell { font-weight: 600; }
+    .date-cell { color: #888; font-size: 13px; }
+    .role-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background-color: #e3f2fd;
+      color: #1976d2;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .actions { display: flex; gap: 6px; }
+    .action-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .edit-btn { background-color: #e3f2fd; color: #1976d2; }
+    .edit-btn:hover { background-color: #bbdefb; }
+    .delete-btn { background-color: #fef2f2; color: #dc2626; }
+    .delete-btn:hover { background-color: #fecaca; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: #999;
+      font-size: 15px;
+      background: #fff;
+      border-radius: 12px;
+    }
+
+    /* ── 모달 ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-content {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+    .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+    .modal-form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
+    .modal-label { font-size: 13px; font-weight: 600; color: #555; }
+    .modal-optional { font-weight: 400; color: #999; font-size: 12px; }
+    .modal-input {
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .modal-input:focus { border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25,118,210,0.1); }
+    .modal-input.error { border-color: #dc2626; }
+    .modal-tip { font-size: 11px; color: #999; }
+    .modal-field-error { font-size: 12px; color: #dc2626; display: none; }
+    .modal-error-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      color: #dc2626;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 28px; }
+    .modal-btn {
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .modal-btn-cancel { background-color: #e0e0e0; color: #333; }
+    .modal-btn-cancel:hover { background-color: #d0d0d0; }
+    .modal-btn-save { background-color: #1976d2; color: #fff; }
+    .modal-btn-save:hover { background-color: #1565c0; }
+
+    /* ── 확인 다이얼로그 ── */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1100;
+    }
+    .confirm-overlay.open { display: flex; }
+    .confirm-content {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      min-width: 320px;
+      max-width: 440px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+    .confirm-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+    .confirm-message { font-size: 14px; color: #666; line-height: 1.5; margin-bottom: 24px; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .confirm-btn-cancel {
+      padding: 8px 20px; border-radius: 6px; font-size: 14px; font-weight: 500;
+      background-color: #e0e0e0; color: #333; border: none; cursor: pointer; font-family: inherit;
+    }
+    .confirm-btn-delete {
+      padding: 8px 20px; border-radius: 6px; font-size: 14px; font-weight: 500;
+      background-color: #d32f2f; color: #fff; border: none; cursor: pointer; font-family: inherit;
+    }
+
+    /* ── 토스트 ── */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      z-index: 2000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .toast.success { background-color: #16a34a; }
+    .toast.error { background-color: #dc2626; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- 헤더 -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="header-title" id="storeName">테이블오더</h1>
+      <nav class="header-nav">
+        <a href="#" class="nav-link">대시보드</a>
+        <a href="menu-admin.html" class="nav-link">메뉴 관리</a>
+        <a href="#" class="nav-link active">매니저 관리</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="header-user" id="headerUser">owner (OWNER)</span>
+      <button class="header-logout-btn" id="logoutBtn">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="main">
+    <div class="page-header">
+      <h2 class="page-title">매니저 계정 관리</h2>
+      <button class="add-btn" id="addBtn">+ 매니저 추가</button>
+    </div>
+
+    <div id="managerList"></div>
+  </main>
+
+  <!-- 추가/수정 모달 -->
+  <div class="modal-overlay" id="formModal">
+    <div class="modal-content">
+      <h3 class="modal-title" id="modalTitle">매니저 추가</h3>
+
+      <div class="modal-error-banner" id="modalError">
+        <span>⚠</span>
+        <span id="modalErrorText"></span>
+      </div>
+
+      <form id="managerForm" novalidate>
+        <input type="hidden" id="editId">
+
+        <div class="modal-form-group">
+          <label class="modal-label" for="mgrUsername">사용자명</label>
+          <input id="mgrUsername" type="text" class="modal-input" autocomplete="off">
+          <span class="modal-tip">영문 소문자와 숫자만, 4~50자</span>
+          <span class="modal-field-error" id="mgrUsernameError"></span>
+        </div>
+
+        <div class="modal-form-group">
+          <label class="modal-label" for="mgrPassword">
+            비밀번호 <span class="modal-optional" id="pwdOptional" style="display:none">(변경 시에만 입력)</span>
+          </label>
+          <input id="mgrPassword" type="password" class="modal-input" autocomplete="new-password">
+          <span class="modal-tip">영문, 숫자, 특수문자 포함, 8자 이상</span>
+          <span class="modal-field-error" id="mgrPasswordError"></span>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" id="modalCancelBtn">취소</button>
+          <button type="submit" class="modal-btn modal-btn-save" id="modalSaveBtn">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 삭제 확인 다이얼로그 -->
+  <div class="confirm-overlay" id="confirmDialog">
+    <div class="confirm-content">
+      <h3 class="confirm-title">매니저 삭제</h3>
+      <p class="confirm-message">이 매니저를 삭제하시겠습니까?</p>
+      <div class="confirm-actions">
+        <button class="confirm-btn-cancel" id="confirmCancel">취소</button>
+        <button class="confirm-btn-delete" id="confirmDelete">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ── 데이터 (localStorage 기반) ──
+    const STORAGE_KEY = 'mockManagers';
+    let nextId = 10;
+
+    function getManagers() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (!data) {
+        // 초기 데모 데이터
+        const initial = [
+          { id: 1, username: 'manager1', role: 'MANAGER', createdAt: '2026-04-28T10:00:00' },
+          { id: 2, username: 'manager2', role: 'MANAGER', createdAt: '2026-04-29T14:30:00' }
+        ];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+        return initial;
+      }
+      return JSON.parse(data);
+    }
+
+    function saveManagers(managers) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(managers));
+    }
+
+    // ── 인증 확인 ──
+    const mockUser = JSON.parse(localStorage.getItem('mockUser') || 'null');
+    if (!mockUser) {
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('storeName').textContent = mockUser.storeName || '테이블오더';
+      document.getElementById('headerUser').textContent = mockUser.username + ' (' + mockUser.role + ')';
+    }
+
+    // ── 로그아웃 ──
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      localStorage.removeItem('mockUser');
+      window.location.href = 'login.html';
+    });
+
+    // ── 목록 렌더링 ──
+    function renderManagers() {
+      const managers = getManagers();
+      const container = document.getElementById('managerList');
+
+      if (managers.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>등록된 매니저가 없습니다.</p></div>';
+        return;
+      }
+
+      let html = '<div class="table-wrapper"><table><thead><tr>';
+      html += '<th>사용자명</th><th>역할</th><th>생성일</th><th style="width:140px"></th>';
+      html += '</tr></thead><tbody>';
+
+      managers.forEach(function(m) {
+        const date = new Date(m.createdAt).toLocaleDateString('ko-KR');
+        html += '<tr>';
+        html += '<td class="username-cell">' + escapeHtml(m.username) + '</td>';
+        html += '<td><span class="role-badge">MANAGER</span></td>';
+        html += '<td class="date-cell">' + date + '</td>';
+        html += '<td class="actions">';
+        html += '<button class="action-btn edit-btn" onclick="openEdit(' + m.id + ')">수정</button>';
+        html += '<button class="action-btn delete-btn" onclick="openDelete(' + m.id + ')">삭제</button>';
+        html += '</td>';
+        html += '</tr>';
+      });
+
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ── 추가 모달 ──
+    document.getElementById('addBtn').addEventListener('click', function() {
+      document.getElementById('modalTitle').textContent = '매니저 추가';
+      document.getElementById('editId').value = '';
+      document.getElementById('mgrUsername').value = '';
+      document.getElementById('mgrPassword').value = '';
+      document.getElementById('pwdOptional').style.display = 'none';
+      clearModalErrors();
+      document.getElementById('formModal').classList.add('open');
+      document.getElementById('mgrUsername').focus();
+    });
+
+    // ── 수정 모달 ──
+    window.openEdit = function(id) {
+      const managers = getManagers();
+      const m = managers.find(function(x) { return x.id === id; });
+      if (!m) return;
+
+      document.getElementById('modalTitle').textContent = '매니저 수정';
+      document.getElementById('editId').value = id;
+      document.getElementById('mgrUsername').value = m.username;
+      document.getElementById('mgrPassword').value = '';
+      document.getElementById('pwdOptional').style.display = 'inline';
+      clearModalErrors();
+      document.getElementById('formModal').classList.add('open');
+      document.getElementById('mgrUsername').focus();
+    };
+
+    // ── 모달 닫기 ──
+    document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+    document.getElementById('formModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    function closeModal() {
+      document.getElementById('formModal').classList.remove('open');
+    }
+
+    function clearModalErrors() {
+      document.getElementById('modalError').style.display = 'none';
+      document.getElementById('mgrUsernameError').style.display = 'none';
+      document.getElementById('mgrPasswordError').style.display = 'none';
+      document.getElementById('mgrUsername').classList.remove('error');
+      document.getElementById('mgrPassword').classList.remove('error');
+    }
+
+    // ── 입력 시 에러 초기화 ──
+    document.getElementById('mgrUsername').addEventListener('input', function() {
+      this.classList.remove('error');
+      document.getElementById('mgrUsernameError').style.display = 'none';
+      document.getElementById('modalError').style.display = 'none';
+    });
+    document.getElementById('mgrPassword').addEventListener('input', function() {
+      this.classList.remove('error');
+      document.getElementById('mgrPasswordError').style.display = 'none';
+      document.getElementById('modalError').style.display = 'none';
+    });
+
+    // ── 폼 저장 ──
+    document.getElementById('managerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearModalErrors();
+
+      const editId = document.getElementById('editId').value;
+      const isEdit = !!editId;
+      const username = document.getElementById('mgrUsername').value.trim();
+      const password = document.getElementById('mgrPassword').value;
+
+      // 검증
+      let hasError = false;
+
+      if (!username) {
+        showFieldError('mgrUsername', '필수 입력 항목입니다.');
+        hasError = true;
+      } else if (username.length < 4 || username.length > 50) {
+        showFieldError('mgrUsername', '영문 소문자와 숫자만, 4~50자');
+        hasError = true;
+      } else if (!/^[a-z0-9]+$/.test(username)) {
+        showFieldError('mgrUsername', '영문 소문자와 숫자만 사용할 수 있습니다.');
+        hasError = true;
+      }
+
+      if (!isEdit && !password) {
+        showFieldError('mgrPassword', '필수 입력 항목입니다.');
+        hasError = true;
+      }
+      if (password) {
+        if (password.length < 8) {
+          showFieldError('mgrPassword', '영문, 숫자, 특수문자 포함, 8자 이상');
+          hasError = true;
+        } else if (!/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{}|;:',.<>?\/~]).+$/.test(password)) {
+          showFieldError('mgrPassword', '영문, 숫자, 특수문자를 모두 포함해야 합니다.');
+          hasError = true;
+        }
+      }
+
+      if (hasError) return;
+
+      // 중복 확인
+      const managers = getManagers();
+      const duplicate = managers.find(function(m) {
+        return m.username === username && (!isEdit || m.id !== parseInt(editId));
+      });
+      if (duplicate) {
+        document.getElementById('modalError').style.display = 'flex';
+        document.getElementById('modalErrorText').textContent = '이미 사용 중인 사용자명입니다.';
+        return;
+      }
+
+      if (isEdit) {
+        // 수정
+        const idx = managers.findIndex(function(m) { return m.id === parseInt(editId); });
+        if (idx >= 0) {
+          managers[idx].username = username;
+        }
+        saveManagers(managers);
+        showToast('매니저 정보가 수정되었습니다.', 'success');
+      } else {
+        // 추가
+        managers.push({
+          id: nextId++,
+          username: username,
+          role: 'MANAGER',
+          createdAt: new Date().toISOString()
+        });
+        saveManagers(managers);
+        showToast('매니저가 생성되었습니다.', 'success');
+      }
+
+      closeModal();
+      renderManagers();
+    });
+
+    function showFieldError(inputId, message) {
+      document.getElementById(inputId).classList.add('error');
+      const errorEl = document.getElementById(inputId + 'Error');
+      errorEl.textContent = message;
+      errorEl.style.display = 'block';
+    }
+
+    // ── 삭제 ──
+    let deleteTargetId = null;
+
+    window.openDelete = function(id) {
+      deleteTargetId = id;
+      document.getElementById('confirmDialog').classList.add('open');
+    };
+
+    document.getElementById('confirmCancel').addEventListener('click', function() {
+      document.getElementById('confirmDialog').classList.remove('open');
+      deleteTargetId = null;
+    });
+
+    document.getElementById('confirmDialog').addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('open');
+        deleteTargetId = null;
+      }
+    });
+
+    document.getElementById('confirmDelete').addEventListener('click', function() {
+      if (deleteTargetId === null) return;
+
+      let managers = getManagers();
+      managers = managers.filter(function(m) { return m.id !== deleteTargetId; });
+      saveManagers(managers);
+
+      document.getElementById('confirmDialog').classList.remove('open');
+      deleteTargetId = null;
+
+      renderManagers();
+      showToast('매니저가 삭제되었습니다.', 'success');
+    });
+
+    // ── 토스트 ──
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast ' + type + ' show';
+      setTimeout(function() {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    // ── 초기 렌더링 ──
+    renderManagers();
+  </script>
+</body>
+</html>

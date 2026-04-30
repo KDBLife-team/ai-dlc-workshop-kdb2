@@ -1,0 +1,55 @@
+{
+  "common": {
+    "appName": "Table Order",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "confirm": "Confirm",
+    "close": "Close",
+    "search": "Search",
+    "noData": "No data available.",
+    "error": "An error occurred.",
+    "success": "Successfully processed.",
+    "required": "This field is required."
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "storeCode": "Store Code",
+    "username": "Username",
+    "password": "Password",
+    "loginButton": "Login",
+    "loginFailed": "Invalid username or password.",
+    "accountLocked": "Account is locked. Please try again later.",
+    "storeCodePlaceholder": "Enter store code",
+    "usernamePlaceholder": "Enter username",
+    "passwordPlaceholder": "Enter password"
+  },
+  "manager": {
+    "title": "Manager Account Management",
+    "addManager": "Add Manager",
+    "editManager": "Edit Manager",
+    "deleteManager": "Delete Manager",
+    "username": "Username",
+    "password": "Password",
+    "role": "Role",
+    "createdAt": "Created At",
+    "noManagers": "No managers registered.",
+    "confirmDelete": "Are you sure you want to delete this manager?",
+    "deleteSuccess": "Manager has been deleted.",
+    "createSuccess": "Manager has been created.",
+    "updateSuccess": "Manager information has been updated.",
+    "duplicateUsername": "Username is already in use.",
+    "usernameTip": "Lowercase letters and numbers only, 4-50 characters",
+    "passwordTip": "Must include letters, numbers, and special characters, 8+ characters"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "menus": "Menu Management",
+    "managers": "Manager Management",
+    "orders": "Order History"
+  }
+}

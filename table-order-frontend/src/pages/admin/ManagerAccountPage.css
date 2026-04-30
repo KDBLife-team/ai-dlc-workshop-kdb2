@@ -1,0 +1,127 @@
+.manager-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.manager-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.manager-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #333;
+}
+
+.manager-add-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  background-color: #1976d2;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.manager-add-btn:hover {
+  background-color: #1565c0;
+}
+
+.manager-empty {
+  text-align: center;
+  padding: 60px 24px;
+  color: #999;
+  font-size: 15px;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.manager-table-wrapper {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.manager-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.manager-table th {
+  padding: 14px 20px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #888;
+  background-color: #fafafa;
+  border-bottom: 1px solid #eee;
+}
+
+.manager-table td {
+  padding: 14px 20px;
+  font-size: 14px;
+  color: #333;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.manager-table tr:last-child td {
+  border-bottom: none;
+}
+
+.manager-table tr:hover {
+  background-color: #f8f9fa;
+}
+
+.manager-username {
+  font-weight: 600;
+}
+
+.manager-date {
+  color: #888;
+  font-size: 13px;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background-color: #e3f2fd;
+  color: #1976d2;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.manager-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.action-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.edit-btn {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.edit-btn:hover {
+  background-color: #bbdefb;
+}
+
+.delete-btn {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.delete-btn:hover {
+  background-color: #fecaca;
+}
