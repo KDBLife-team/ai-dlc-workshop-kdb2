@@ -276,3 +276,85 @@
 - 새 컨텍스트에서 aidlc-state.md 읽기 → Unit 1 Functional Design 아티팩트 생성 → 승인 → NFR Requirements 진행
 
 ---
+
+## Functional Design (Unit 1) - Artifacts Generated
+**Timestamp**: 2026-04-30T10:15:00Z
+**AI Response**: Unit 1 Functional Design 아티팩트 생성 완료. 4개 파일: domain-entities.md (5개 엔티티), business-logic-model.md (인증/RBAC/매니저 CRUD 로직), business-rules.md (비밀번호/세션/로그인제한/RBAC/보안 규칙), frontend-components.md (AdminLoginPage, ManagerAccountPage, AuthContext, Header, Shared Components).
+**Context**: CONSTRUCTION - Functional Design (Unit 1), Step 6
+
+---
+
+## Functional Design (Unit 1) - Approval Prompt
+**Timestamp**: 2026-04-30T10:15:30Z
+**AI Response**: 사용자에게 Unit 1 Functional Design 검토 및 승인 요청
+**Context**: CONSTRUCTION - Functional Design (Unit 1), Step 7
+
+---
+
+## Functional Design (Unit 1) - User Approval
+**Timestamp**: 2026-04-30T10:20:00Z
+**User Input**: "진행"
+**AI Response**: Functional Design (Unit 1) 승인 확인. NFR Requirements (Unit 1) 단계로 진행.
+**Context**: CONSTRUCTION - Functional Design (Unit 1), Approval Gate
+
+---
+
+## NFR Requirements (Unit 1) - Answers Received
+**Timestamp**: 2026-04-30T10:25:00Z
+**User Input**: "답변완료"
+**AI Response**: 답변 분석 완료. 모든 답변 명확. NFR 아티팩트 생성 진행.
+**Context**: CONSTRUCTION - NFR Requirements (Unit 1), Step 5
+
+### NFR Answers:
+- Q1: A - Gradle (Groovy DSL)
+- Q2: B - Java 21 (최신 LTS)
+- Q3: B - Spring Boot 3.3.x (최신)
+- Q4: A - SLF4J + Logback 콘솔 출력만
+- Q5: B - Create React App
+
+---
+
+## NFR Requirements (Unit 1) - Artifacts Generated
+**Timestamp**: 2026-04-30T10:28:00Z
+**AI Response**: NFR Requirements 아티팩트 생성 완료. nfr-requirements.md (성능 4개, 보안 7개, 신뢰성 3개, 유지보수성 3개, SECURITY rules 매핑 15개), tech-stack-decisions.md (Java 21, Spring Boot 3.3.x, Gradle Groovy, React 18, CRA, MySQL 8.x).
+**Context**: CONSTRUCTION - NFR Requirements (Unit 1), Step 6-7
+
+---
+
+## Units Restructure - User Change Request
+**Timestamp**: 2026-04-30T10:30:00Z
+**User Input**: "5개로 만들고, 1번 유닛을 공통으로 만들고 나머지 4개는 병렬로 개발이 가능하도록 조정해줘"
+**AI Response**: 5개 유닛으로 재구성. Unit 1(공통 인프라) 선행 → Unit 2(인증/계정), Unit 3(메뉴), Unit 4(주문), Unit 5(테이블) 병렬 개발. 유닛 간 의존성은 인터페이스/Mock으로 분리하여 병렬 개발 가능하도록 설계. 통합 시 실제 구현 연결.
+**Context**: CONSTRUCTION - Units Restructure
+
+---
+
+## Units Restructure - Approval
+**Timestamp**: 2026-04-30T10:32:00Z
+**User Input**: "유닛1 진행해줘"
+**AI Response**: Units 재구성 승인 확인. NFR Design (Unit 1) 아티팩트 생성 진행.
+**Context**: CONSTRUCTION - NFR Design (Unit 1)
+
+---
+
+## NFR Design (Unit 1) - Artifacts Generated
+**Timestamp**: 2026-04-30T10:35:00Z
+**AI Response**: NFR Design 아티팩트 생성 완료. nfr-design-patterns.md (Security 3패턴, Error Handling 2패턴, Data Access 2패턴, API 2패턴, Frontend 3패턴), logical-components.md (Backend 6개 컴포넌트 그룹, Frontend 3개 컴포넌트 그룹, DB 스키마 5테이블 + 시드 데이터).
+**Context**: CONSTRUCTION - NFR Design (Unit 1), Step 6-7
+
+---
+
+## NFR Design (Unit 1) - User Approval
+**Timestamp**: 2026-04-30T10:38:00Z
+**User Input**: "진행"
+**AI Response**: NFR Design 승인 확인. Code Generation (Unit 1) Part 1 Planning 진행.
+**Context**: CONSTRUCTION - Code Generation (Unit 1)
+
+---
+
+## Code Generation (Unit 1) - Backend Code Generated
+**Timestamp**: 2026-04-30T10:50:00Z
+**AI Response**: Unit 1 백엔드 코드 생성 완료. Gradle Multi-Module 프로젝트 구조, common-module (ApiResponse, ErrorCode, GlobalExceptionHandler, AuditableEntity), store-module (Entity, Repository, Service, Controller, DTO), auth-module (JwtTokenProvider, JwtAuthenticationFilter, SecurityConfig, LoginAttemptService, AuthService, AuthController), user-module (User Entity, Repository, Service, Controller, DTO), i18n-module (Language Entity, Repository), app-module (Application, schema.sql, data.sql, application.yml). 단위 테스트 및 프론트엔드는 다음 컨텍스트에서 진행.
+**Context**: CONSTRUCTION - Code Generation (Unit 1), Part 2 Backend
+
+---

@@ -1,0 +1,12 @@
+rootProject.name = 'table-order-backend'
+
+include 'common-module'
+include 'auth-module'
+include 'store-module'
+include 'user-module'
+include 'i18n-module'
+include 'menu-module'
+include 'order-module'
+include 'table-module'
+include 'sse-module'
+include 'app-module'

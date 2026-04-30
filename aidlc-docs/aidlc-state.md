@@ -4,7 +4,7 @@
 - **Project Name**: 테이블오더 서비스 (Table Order Service)
 - **Project Type**: Greenfield
 - **Start Date**: 2026-04-30T09:00:00Z
-- **Current Stage**: CONSTRUCTION - Functional Design (Unit 1)
+- **Current Stage**: CONSTRUCTION - Code Generation (Unit 1) - Backend Complete, Frontend Pending
 
 ## Workspace State
 - **Existing Code**: No

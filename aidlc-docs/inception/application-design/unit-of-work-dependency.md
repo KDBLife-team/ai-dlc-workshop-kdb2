@@ -2,43 +2,48 @@
 
 ## 1. Unit Dependency Matrix
 
-| Unit | Depends On | Depended By |
-|---|---|---|
-| **Unit 1** (인프라 + 인증) | (none) | Unit 2, 3, 4 |
-| **Unit 2** (메뉴 기능) | Unit 1 | Unit 3 |
-| **Unit 3** (주문 기능) | Unit 1, Unit 2 | Unit 4 |
-| **Unit 4** (테이블 관리) | Unit 1, Unit 3 | (none) |
+| Unit | Depends On | Depended By | 병렬 가능 |
+|---|---|---|:---:|
+| **Unit 1** (공통 인프라) | (none) | Unit 2, 3, 4, 5 | 선행 |
+| **Unit 2** (인증/계정) | Unit 1 | (none) | ● |
+| **Unit 3** (메뉴) | Unit 1 | (none) | ● |
+| **Unit 4** (주문) | Unit 1 | (none) | ● |
+| **Unit 5** (테이블) | Unit 1 | (none) | ● |
 
 ## 2. Development Sequence
 
-### Phase 1: Foundation
-- **Unit 1** (인프라 + 인증) - 필수 선행
+### Phase 1: Foundation (선행)
+- **Unit 1** (공통 인프라) — 필수 선행
 
-### Phase 2: Menu
-- **Unit 2** (메뉴 기능) - Unit 1 완료 후
+### Phase 2: Feature Development (병렬)
+- **Unit 2** (인증/계정) — Unit 1 완료 후 병렬
+- **Unit 3** (메뉴) — Unit 1 완료 후 병렬
+- **Unit 4** (주문) — Unit 1 완료 후 병렬
+- **Unit 5** (테이블) — Unit 1 완료 후 병렬
 
-### Phase 3: Order
-- **Unit 3** (주문 기능) - Unit 1, 2 완료 후
+### Phase 3: Integration (통합)
+- Unit 4 ↔ Unit 3 연결 (주문 시 메뉴 가격 검증)
+- Unit 5 ↔ Unit 4 연결 (이용 완료 시 주문 이력 이동)
+- Unit 4 ↔ Unit 5 연결 (주문 생성 시 세션 확인)
+- End-to-End 통합 테스트
 
-### Phase 4: Table
-- **Unit 4** (테이블 관리) - Unit 1, 3 완료 후
+## 3. Integration Points (통합 시 연결)
 
-## 3. Integration Points
-
-| From | To | Integration Type | Description |
-|---|---|---|---|
-| Unit 2 → Unit 3 | order-module → menu-module | Service Call | 주문 생성 시 메뉴 가격 검증 |
-| Unit 3 → Unit 4 | table-module → order-module | Service Call | 이용 완료 시 주문 이력 이동 |
-| Unit 3 → Unit 1 | order-module → auth-module | Security Filter | 주문 API 인증/인가 |
-| Unit 3 → Unit 3 | order-module → sse-module | Event Publish | 주문 이벤트 실시간 전달 |
-| Unit 4 → Unit 3 | table-module → sse-module | Event Publish | 테이블 이벤트 실시간 전달 |
+| From | To | Type | Description | 병렬 개발 전략 |
+|---|---|---|---|---|
+| Unit 4 → Unit 3 | order → menu | Service Call | 메뉴 가격 검증 | Mock MenuService |
+| Unit 5 → Unit 4 | table → order | Service Call | 주문 이력 이동 | Mock OrderService |
+| Unit 4 → Unit 5 | order → table | Service Call | 세션 확인/시작 | Mock TableService |
+| Unit 4 → Unit 4 | order → sse | Event Publish | 주문 이벤트 전달 | 동일 유닛 내 |
+| Unit 5 → Unit 4 | table → sse | Event Publish | 테이블 이벤트 전달 | Mock SseService |
 
 ## 4. Testing Checkpoints
 
-| After Unit | Integration Test Scope |
+| Phase | Test Scope |
 |---|---|
-| Unit 1 완료 | 인증 흐름 (로그인 → JWT → API 접근), DB 연결, RBAC, 관리자 로그인 UI |
-| Unit 2 완료 | 메뉴 CRUD API + 프론트엔드 메뉴 조회 + 다국어 전환 |
-| Unit 3 완료 | 주문 생성 → SSE 알림 → 상태 변경 전체 흐름 |
-| Unit 4 완료 | 테이블 세션 라이프사이클 전체 (설정 → 주문 → 이용 완료) |
-| 전체 완료 | End-to-End: 고객 주문 → 관리자 모니터링 → 이용 완료 |
+| Unit 1 완료 | 인증 흐름, DB 연결, RBAC, 공통 컴포넌트 |
+| Unit 2 완료 | 관리자 로그인 UI, 매니저 CRUD |
+| Unit 3 완료 | 메뉴 CRUD API + 고객 메뉴 조회 + 다국어 |
+| Unit 4 완료 | 주문 생성/상태 변경 + SSE + 대시보드 (Mock 의존성) |
+| Unit 5 완료 | 테이블 세션 관리 + 태블릿 설정 (Mock 의존성) |
+| 통합 완료 | E2E: 고객 주문 → 관리자 모니터링 → 이용 완료 |
