@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>테이블오더 - 메뉴 관리</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 0 24px; height: 60px; background: #1976d2; color: #fff; }
+    .header-left { display: flex; align-items: center; gap: 32px; }
+    .header-title { font-size: 18px; font-weight: 700; }
+    .header-nav { display: flex; gap: 8px; }
+    .nav-link { padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.8); text-decoration: none; }
+    .nav-link:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav-link.active { background: rgba(255,255,255,0.2); color: #fff; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .header-user { font-size: 14px; opacity: 0.9; }
+    .logout-btn { padding: 6px 16px; border-radius: 6px; background: rgba(255,255,255,0.15); color: #fff; font-size: 13px; border: none; cursor: pointer; font-family: inherit; }
+
+    .main { padding: 24px; max-width: 1000px; margin: 0 auto; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .page-title { font-size: 22px; font-weight: 700; }
+    .add-btn { padding: 10px 20px; border-radius: 8px; background: #1976d2; color: #fff; font-size: 14px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; }
+    .add-btn:hover { background: #1565c0; }
+
+    .cat-filter { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .cat-filter-btn { padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #ddd; background: #fff; cursor: pointer; font-family: inherit; color: #666; }
+    .cat-filter-btn.active { background: #1976d2; color: #fff; border-color: #1976d2; }
+
+    .menu-list { display: flex; flex-direction: column; gap: 8px; }
+    .menu-row {
+      display: flex; align-items: center; gap: 16px; padding: 14px 20px;
+      background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .menu-row:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .drag-handle { cursor: grab; font-size: 18px; color: #ccc; user-select: none; }
+    .drag-handle:active { cursor: grabbing; }
+    .menu-emoji { font-size: 32px; width: 48px; text-align: center; }
+    .menu-info { flex: 1; }
+    .menu-name { font-size: 15px; font-weight: 600; }
+    .menu-desc { font-size: 12px; color: #888; margin-top: 2px; }
+    .menu-cat-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #e8f5e9; color: #2e7d32; font-size: 11px; font-weight: 600; margin-top: 4px; }
+    .menu-price { font-size: 16px; font-weight: 700; color: #1976d2; min-width: 80px; text-align: right; }
+    .menu-actions { display: flex; gap: 6px; }
+    .act-btn { padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; font-family: inherit; }
+    .edit-btn { background: #e3f2fd; color: #1976d2; }
+    .edit-btn:hover { background: #bbdefb; }
+    .del-btn { background: #fef2f2; color: #dc2626; }
+    .del-btn:hover { background: #fecaca; }
+
+    .empty { text-align: center; padding: 60px; color: #999; background: #fff; border-radius: 12px; }
+
+    /* 모달 */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 32px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+    .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+    .form-label { font-size: 13px; font-weight: 600; color: #555; }
+    .form-input, .form-select, .form-textarea {
+      padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25,118,210,0.1); }
+    .form-textarea { resize: vertical; min-height: 60px; }
+    .form-input.error { border-color: #dc2626; }
+    .field-error { font-size: 12px; color: #dc2626; display: none; }
+    .form-row { display: flex; gap: 12px; }
+    .form-row .form-group { flex: 1; }
+    .section-title { font-size: 14px; font-weight: 600; color: #1976d2; margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid #eee; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+    .modal-btn { padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; }
+    .btn-cancel { background: #e0e0e0; color: #333; }
+    .btn-save { background: #1976d2; color: #fff; }
+    .btn-save:hover { background: #1565c0; }
+
+    /* 확인 다이얼로그 */
+    .confirm-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1100; }
+    .confirm-overlay.open { display: flex; }
+    .confirm { background: #fff; border-radius: 12px; padding: 24px; min-width: 320px; }
+    .confirm h3 { font-size: 18px; margin-bottom: 12px; }
+    .confirm p { font-size: 14px; color: #666; margin-bottom: 24px; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .confirm-cancel { padding: 8px 20px; border-radius: 6px; background: #e0e0e0; color: #333; border: none; cursor: pointer; font-family: inherit; font-size: 14px; }
+    .confirm-delete { padding: 8px 20px; border-radius: 6px; background: #d32f2f; color: #fff; border: none; cursor: pointer; font-family: inherit; font-size: 14px; }
+
+    .toast { display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 8px; font-size: 14px; color: #fff; background: #16a34a; z-index: 2000; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <h1 class="header-title">테스트 매장</h1>
+      <nav class="header-nav">
+        <a href="#" class="nav-link">대시보드</a>
+        <a href="#" class="nav-link active">메뉴 관리</a>
+        <a href="managers.html" class="nav-link">매니저 관리</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="header-user">owner (OWNER)</span>
+      <button class="logout-btn" onclick="localStorage.removeItem('mockUser');location.href='login.html'">로그아웃</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-header">
+      <h2 class="page-title">메뉴 관리</h2>
+      <button class="add-btn" id="addBtn">+ 메뉴 등록</button>
+    </div>
+
+    <div class="cat-filter" id="catFilter"></div>
+    <div class="menu-list" id="menuList"></div>
+  </main>
+
+  <!-- 메뉴 등록/수정 모달 -->
+  <div class="modal-overlay" id="menuModal">
+    <div class="modal">
+      <h3 class="modal-title" id="modalTitle">메뉴 등록</h3>
+      <form id="menuForm" novalidate>
+        <input type="hidden" id="editId">
+        <div class="form-group">
+          <label class="form-label">카테고리</label>
+          <select class="form-select" id="fCategory"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">메뉴명 (한국어)</label>
+            <input type="text" class="form-input" id="fName" placeholder="메뉴명">
+            <span class="field-error" id="fNameError">필수 입력 항목입니다.</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">가격 (원)</label>
+            <input type="number" class="form-input" id="fPrice" placeholder="0" min="0">
+            <span class="field-error" id="fPriceError">가격을 입력해 주세요.</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">설명 (한국어)</label>
+          <textarea class="form-textarea" id="fDesc" placeholder="메뉴 설명"></textarea>
+        </div>
+
+        <div class="section-title">🌐 영어 번역 (선택)</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Menu Name (EN)</label>
+            <input type="text" class="form-input" id="fNameEn" placeholder="English name">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description (EN)</label>
+          <textarea class="form-textarea" id="fDescEn" placeholder="English description"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn btn-cancel" id="modalCancel">취소</button>
+          <button type="submit" class="modal-btn btn-save">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 삭제 확인 -->
+  <div class="confirm-overlay" id="confirmDialog">
+    <div class="confirm">
+      <h3>메뉴 삭제</h3>
+      <p>이 메뉴를 삭제하시겠습니까?</p>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" id="confirmCancel">취소</button>
+        <button class="confirm-delete" id="confirmDelete">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE = 'mockMenuData';
+    let filterCat = null;
+    let deleteId = null;
+    let nextId = 20;
+
+    const CATEGORIES = [
+      { id: 1, name: '메인 메뉴' },
+      { id: 2, name: '사이드' },
+      { id: 3, name: '음료' }
+    ];
+
+    function getMenus() {
+      const d = localStorage.getItem(STORAGE);
+      if (!d) {
+        const init = [
+          { id: 1, catId: 1, name: '불고기', desc: '달콤한 양념의 소고기 불고기', price: 15000, nameEn: 'Bulgogi', descEn: 'Sweet marinated beef', emoji: '🥩', order: 1 },
+          { id: 2, catId: 1, name: '김치찌개', desc: '돼지고기와 김치로 끓인 찌개', price: 9000, nameEn: 'Kimchi Stew', descEn: 'Stew with pork and kimchi', emoji: '🍲', order: 2 },
+          { id: 3, catId: 1, name: '비빔밥', desc: '신선한 야채와 고추장 비빔밥', price: 10000, nameEn: 'Bibimbap', descEn: 'Mixed rice with vegetables', emoji: '🍚', order: 3 },
+          { id: 4, catId: 2, name: '계란말이', desc: '부드러운 계란말이', price: 7000, nameEn: 'Egg Roll', descEn: 'Soft rolled egg', emoji: '🥚', order: 1 },
+          { id: 5, catId: 2, name: '감자튀김', desc: '바삭한 감자튀김', price: 5000, nameEn: 'French Fries', descEn: 'Crispy fries', emoji: '🍟', order: 2 },
+          { id: 6, catId: 3, name: '콜라', desc: '코카콜라 355ml', price: 2000, nameEn: 'Cola', descEn: 'Coca-Cola 355ml', emoji: '🥤', order: 1 },
+          { id: 7, catId: 3, name: '맥주', desc: '카스 500ml', price: 5000, nameEn: 'Beer', descEn: 'Cass 500ml', emoji: '🍺', order: 2 }
+        ];
+        localStorage.setItem(STORAGE, JSON.stringify(init));
+        return init;
+      }
+      return JSON.parse(d);
+    }
+    function saveMenus(m) { localStorage.setItem(STORAGE, JSON.stringify(m)); }
+
+    function getCatName(id) { return (CATEGORIES.find(c => c.id === id) || {}).name || ''; }
+
+    function renderFilter() {
+      const el = document.getElementById('catFilter');
+      el.innerHTML = '<button class="cat-filter-btn' + (filterCat === null ? ' active' : '') +
+        '" onclick="setFilter(null)">전체</button>' +
+        CATEGORIES.map(c =>
+          '<button class="cat-filter-btn' + (filterCat === c.id ? ' active' : '') +
+          '" onclick="setFilter(' + c.id + ')">' + c.name + '</button>'
+        ).join('');
+    }
+
+    function setFilter(id) { filterCat = id; renderFilter(); renderList(); }
+
+    function renderList() {
+      let menus = getMenus();
+      if (filterCat !== null) menus = menus.filter(m => m.catId === filterCat);
+      menus.sort((a, b) => a.order - b.order);
+
+      const el = document.getElementById('menuList');
+      if (menus.length === 0) {
+        el.innerHTML = '<div class="empty">등록된 메뉴가 없습니다.</div>';
+        return;
+      }
+      el.innerHTML = menus.map(m =>
+        '<div class="menu-row" draggable="true" data-id="' + m.id + '">' +
+          '<span class="drag-handle">⠿</span>' +
+          '<span class="menu-emoji">' + (m.emoji || '🍽') + '</span>' +
+          '<div class="menu-info">' +
+            '<div class="menu-name">' + esc(m.name) + '</div>' +
+            '<div class="menu-desc">' + esc(m.desc || '') + '</div>' +
+            '<span class="menu-cat-badge">' + getCatName(m.catId) + '</span>' +
+          '</div>' +
+          '<span class="menu-price">' + m.price.toLocaleString() + '원</span>' +
+          '<div class="menu-actions">' +
+            '<button class="act-btn edit-btn" onclick="openEdit(' + m.id + ')">수정</button>' +
+            '<button class="act-btn del-btn" onclick="openDel(' + m.id + ')">삭제</button>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+
+      // 드래그 앤 드롭
+      setupDragDrop();
+    }
+
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    // 드래그 앤 드롭
+    function setupDragDrop() {
+      let dragEl = null;
+      document.querySelectorAll('.menu-row').forEach(row => {
+        row.addEventListener('dragstart', function(e) {
+          dragEl = this;
+          this.style.opacity = '0.4';
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        row.addEventListener('dragend', function() {
+          this.style.opacity = '1';
+          document.querySelectorAll('.menu-row').forEach(r => r.style.borderTop = '');
+        });
+        row.addEventListener('dragover', function(e) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          this.style.borderTop = '3px solid #1976d2';
+        });
+        row.addEventListener('dragleave', function() {
+          this.style.borderTop = '';
+        });
+        row.addEventListener('drop', function(e) {
+          e.preventDefault();
+          this.style.borderTop = '';
+          if (dragEl === this) return;
+
+          const fromId = parseInt(dragEl.dataset.id);
+          const toId = parseInt(this.dataset.id);
+          const menus = getMenus();
+          const fromIdx = menus.findIndex(m => m.id === fromId);
+          const toIdx = menus.findIndex(m => m.id === toId);
+          if (fromIdx < 0 || toIdx < 0) return;
+
+          const [moved] = menus.splice(fromIdx, 1);
+          menus.splice(toIdx, 0, moved);
+          menus.forEach((m, i) => m.order = i + 1);
+          saveMenus(menus);
+          renderList();
+          showToast('메뉴 순서가 변경되었습니다.');
+        });
+      });
+    }
+
+    // 추가 모달
+    document.getElementById('addBtn').addEventListener('click', function() {
+      document.getElementById('modalTitle').textContent = '메뉴 등록';
+      document.getElementById('editId').value = '';
+      document.getElementById('fName').value = '';
+      document.getElementById('fDesc').value = '';
+      document.getElementById('fPrice').value = '';
+      document.getElementById('fNameEn').value = '';
+      document.getElementById('fDescEn').value = '';
+      populateCatSelect();
+      clearErrors();
+      document.getElementById('menuModal').classList.add('open');
+    });
+
+    function populateCatSelect(selected) {
+      const sel = document.getElementById('fCategory');
+      sel.innerHTML = CATEGORIES.map(c =>
+        '<option value="' + c.id + '"' + (c.id === selected ? ' selected' : '') + '>' + c.name + '</option>'
+      ).join('');
+    }
+
+    // 수정 모달
+    window.openEdit = function(id) {
+      const m = getMenus().find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('modalTitle').textContent = '메뉴 수정';
+      document.getElementById('editId').value = id;
+      document.getElementById('fName').value = m.name;
+      document.getElementById('fDesc').value = m.desc || '';
+      document.getElementById('fPrice').value = m.price;
+      document.getElementById('fNameEn').value = m.nameEn || '';
+      document.getElementById('fDescEn').value = m.descEn || '';
+      populateCatSelect(m.catId);
+      clearErrors();
+      document.getElementById('menuModal').classList.add('open');
+    };
+
+    document.getElementById('modalCancel').addEventListener('click', () => document.getElementById('menuModal').classList.remove('open'));
+    document.getElementById('menuModal').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+
+    function clearErrors() {
+      document.querySelectorAll('.field-error').forEach(e => e.style.display = 'none');
+      document.querySelectorAll('.form-input').forEach(e => e.classList.remove('error'));
+    }
+
+    // 폼 저장
+    document.getElementById('menuForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearErrors();
+
+      const editId = document.getElementById('editId').value;
+      const isEdit = !!editId;
+      const name = document.getElementById('fName').value.trim();
+      const price = parseInt(document.getElementById('fPrice').value);
+      const desc = document.getElementById('fDesc').value.trim();
+      const catId = parseInt(document.getElementById('fCategory').value);
+      const nameEn = document.getElementById('fNameEn').value.trim();
+      const descEn = document.getElementById('fDescEn').value.trim();
+
+      let hasErr = false;
+      if (!name) { document.getElementById('fName').classList.add('error'); document.getElementById('fNameError').style.display = 'block'; hasErr = true; }
+      if (isNaN(price) || price < 0) { document.getElementById('fPrice').classList.add('error'); document.getElementById('fPriceError').style.display = 'block'; hasErr = true; }
+      if (hasErr) return;
+
+      const menus = getMenus();
+      const emojis = ['🍽','🥘','🍜','🥗','🍛','🍝','🥙','🌮','🍕','🍔'];
+
+      if (isEdit) {
+        const idx = menus.findIndex(m => m.id === parseInt(editId));
+        if (idx >= 0) {
+          menus[idx].name = name;
+          menus[idx].desc = desc;
+          menus[idx].price = price;
+          menus[idx].catId = catId;
+          menus[idx].nameEn = nameEn;
+          menus[idx].descEn = descEn;
+        }
+        showToast('메뉴가 수정되었습니다.');
+      } else {
+        menus.push({
+          id: nextId++, catId, name, desc, price, nameEn, descEn,
+          emoji: emojis[Math.floor(Math.random() * emojis.length)],
+          order: menus.filter(m => m.catId === catId).length + 1
+        });
+        showToast('메뉴가 등록되었습니다.');
+      }
+
+      saveMenus(menus);
+      document.getElementById('menuModal').classList.remove('open');
+      renderList();
+    });
+
+    // 삭제
+    window.openDel = function(id) { deleteId = id; document.getElementById('confirmDialog').classList.add('open'); };
+    document.getElementById('confirmCancel').addEventListener('click', () => { document.getElementById('confirmDialog').classList.remove('open'); deleteId = null; });
+    document.getElementById('confirmDialog').addEventListener('click', function(e) { if (e.target === this) { this.classList.remove('open'); deleteId = null; } });
+    document.getElementById('confirmDelete').addEventListener('click', function() {
+      if (!deleteId) return;
+      let menus = getMenus().filter(m => m.id !== deleteId);
+      saveMenus(menus);
+      document.getElementById('confirmDialog').classList.remove('open');
+      deleteId = null;
+      renderList();
+      showToast('메뉴가 삭제되었습니다.');
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // 초기 렌더링
+    renderFilter();
+    renderList();
+  </script>
+</body>
+</html>
